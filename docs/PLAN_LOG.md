@@ -1,0 +1,143 @@
+# PLAN log
+
+Completed PLAN.md items retired by plan-retire, oldest retirement first.
+
+## Retired 2026-12-02
+
+- [x] [Plan] Reproduce and fix Right-arrow freezing the TUI during playback. (completed 2026-09-14 07:14 PM EDT)
+  - Check input dispatch, synchronous network work, and lock ordering; protect the cause with a deterministic regression test.
+  - Regression tests witnessed the request-preparation API lock and Likes credential lock block before the fixes. Request credentials are now captured once; Likes/Following release credential locks before HTTP.
+- [x] [Plan] Keep navigation to Playlists responsive while its tracks load in the background, as Peter clarified. (completed 2026-09-14 07:14 PM EDT)
+- [x] [Plan] Change plain Right to next track and plain Left to restart (previous track below three seconds); move section navigation to Ctrl+arrows and update Help. (completed 2026-09-14 07:14 PM EDT)
+  - Added after the freeze diagnosis. Retain Alt+arrows seeking and test the exact three-second boundary.
+- [x] [Plan] Run the full suite and release build. (completed 2026-09-14 07:14 PM EDT)
+  - 66 deterministic tests, ./test, and ./build pass; five live-service checks remain opt-in. bin/sctui is rebuilt. Interactive acceptance remains Peter's check after restarting.
+- [x] [Plan] Push the navigation freeze fix and playback arrows, then verify exact-commit CI. (completed 2026-09-14 07:15 PM EDT)
+  - Implementation db4928f71733587eb5cc57f3eab7b565f4ed9603 matches origin/main and passed Mechatron in four seconds.
+- [x] [Plan] Make Likes shuffle reliable across terminal key encodings and document Shift+S. (completed 2026-09-14 05:24 PM EDT)
+  - Check uppercase S without a reported Shift modifier; preserve Search text entry.
+- [x] [Plan] Improve playback restriction classification and explain ambiguous stream 404s without claiming proven DRM. (completed 2026-09-14 05:24 PM EDT)
+  - Check supported versus encrypted transcodings and retain uncertainty for missing media.
+- [x] [Plan] Show the terminal graphics capability warning once for six seconds per session. (completed 2026-09-14 05:24 PM EDT)
+  - Check expiry and repeated resize failures with injected timestamps.
+- [x] [Plan] Run the full test suite and release build. (completed 2026-09-14 05:25 PM EDT)
+  - Four regressions witnessed failing before implementation; 63 deterministic tests now pass and 5 live-service tests remain opt-in. Expanded stream-set tests also caught and prevented a legacy fallback regression. Actual terminal feel remains Peter's acceptance check.
+- [x] [Plan] Commit, push, and verify Mechatron CI for the shuffle and playback-notice changes. (completed 2026-09-14 05:26 PM EDT)
+  - Implementation `fa819ae9d3985a0a363a1e3b2b1ac318ca999774` matches origin/main and passed Mechatron in five seconds. `bin/sctui` points to the rebuilt release. The project-intentions skill added INTENT.md from Peter's established requests.
+- [x] [Plan] Fix startup and resize failure when herdr cannot report font size; explain probe failures and preserve detected protocols. (completed 2026-09-08 03:48 PM EDT)
+  - Curiosity poke: guessed cell dimensions must only be used for text halfblocks, never pixel graphics.
+- [x] [Plan] Make optional artwork failures nonfatal and visible in the status line; avoid repeated failed downloads on every redraw and preserve playback-error priority. (completed 2026-09-08 03:48 PM EDT)
+  - Regression witnessed NoFontSize and missing error notices fail before the fix. All 58 deterministic tests, ./test, and ./build pass; 5 live SoundCloud checks remain opt-in. Actual rendering inside herdr remains a manual acceptance check.
+- [x] [Plan] Add a pinned, hermetic Nix flake that builds `sctui` from `Cargo.lock`. (2026-08-14 04:49 PM EDT)
+  - Curiosity poke: identify every native library required by the audio and TLS crates without leaking host dependencies.
+- [x] [Plan] Verify `nix build` succeeds and installs the executable at `result/bin/sctui`. (2026-08-14 04:49 PM EDT)
+  - Curiosity poke: confirm the package output itself, not only Cargo's target directory.
+- [x] [Plan] Record file purposes with `dirtree` and commit the passing unit of work. (2026-08-14 04:49 PM EDT)
+  - Curiosity poke: keep Peter's untracked `AGENTS.md` outside the commit.
+- [x] [Plan] Research a credentials fallback compatible with the Go fork at `../sctui` when SoundCloud OAuth environment variables are absent. (2026-08-14 10:35 PM EDT)
+  - Curiosity poke: avoid accessing or logging live Firefox secrets; assess profile locking, schema drift, OS portability, and token expiry.
+  - Finding: the Go fork queries Firefox `cookies.sqlite` for SoundCloud's `oauth_token`, then sends it as `Authorization: OAuth …` without a refresh token.
+  - Finding: Rust needs a non-refreshable browser-session credential mode and centralized `OAuth` header construction; its current unconditional refresh thread and repeated `bearer_auth` calls are incompatible.
+  - Finding: an early inspection of two local Firefox databases found no SoundCloud rows; the final live probe later found a usable session through the complete profile search.
+- [x] [Plan] Fork `Illogicalll/sctui` into Peter's GitHub account and configure this checkout with distinct fork and upstream remotes. (2026-08-15 02:23 PM EDT)
+  - Curiosity poke: detect an existing fork first, preserve fetch access to upstream, and do not disturb the passing local commit.
+  - Result: `pmarreck/sctui-rust` is the fork, `origin` points to it, and `upstream` retains `Illogicalll/sctui`.
+- [x] [Plan] Configure Mechatron Prime CI for the fork's intentional Nix package and check targets. (2026-08-15 02:53 PM EDT)
+  - Curiosity poke: select only real x86_64-linux outputs, use the canonical dynamic badge verbatim, and verify the exact pushed commit reaches `PASSING`.
+- [x] [Plan] Add deterministic tests for Firefox profile discovery, live-database snapshot handling, credential precedence, and non-refreshable browser sessions. (2026-08-15 03:13 PM EDT)
+  - Curiosity poke: classify complete input sets, preserve existing `token.json` compatibility, and keep live credentials out of fixtures and diagnostics.
+- [x] [Plan] Implement Firefox SoundCloud session fallback when application credentials are absent. (2026-08-15 03:13 PM EDT)
+  - Curiosity poke: centralize SoundCloud's `Authorization: OAuth …` header, handle browser-session expiry without a refresh token, and keep the Nix output hermetic.
+- [x] [Plan] Run the full suite and Nix build, then update documentation and `dirtree` notes. (2026-08-15 03:21 PM EDT)
+  - Curiosity poke: distinguish a valid build from live authentication, and avoid printing browser-cookie values during either check.
+  - Result: all 14 tests and `checks.x86_64-linux.default` pass; a no-environment-variable probe reached TUI initialization through a live Firefox session without exposing the cookie.
+- [x] [Plan] Commit and push the Firefox fallback. (2026-08-15 03:23 PM EDT)
+  - Curiosity poke: keep Peter's local credential files out of Git and verify the exact pushed commit rather than a moving branch.
+- [x] [Plan] Reproduce the Firefox-session `403 Forbidden` response with a deterministic failing test and identify the selected-cookie or request mismatch. (completed 2026-08-19 01:06 PM EDT)
+  - Curiosity poke: distinguish an expired/stale cookie, the wrong Firefox container/profile, and a SoundCloud authorization-header mismatch without exposing credential values.
+  - Finding: the selected live cookie is valid; SoundCloud rejects browser-session tokens on legacy personalized routes while accepting api-v2 user-scoped routes.
+- [x] [Plan] Fix Firefox authentication so the initial personalized requests succeed without application environment variables. (completed 2026-08-19 01:06 PM EDT)
+  - Curiosity poke: preserve live-WAL snapshot handling, deterministic profile selection, and soft fallback across invalid sessions.
+  - Result: likes use `/me` plus `/users/<id>/track_likes`; playlists and albums share `/me/library/all`; following uses `/users/<id>/followings`.
+- [x] [Plan] Run the full Cargo and Nix checks and update documentation. (completed 2026-08-19 01:06 PM EDT)
+  - Curiosity poke: test authentication independently from terminal initialization and audio teardown noise.
+  - Result: 18 tests and the hermetic Nix build pass; a live PTY probe reaches interactive input without an HTTP error.
+- [x] [Plan] Commit and push the personalized api-v2 route fix. (completed 2026-08-19 01:10 PM EDT)
+  - Curiosity poke: confirm the pushed commit exactly matches the locally tested Nix output.
+  - Result: implementation commit `e6b5f54` is present at both local `HEAD` and `origin/main` after an independent fetch.
+- [x] [Plan] Reproduce and fix Enter-key playback so a selected playable track starts audio. (completed 2026-08-19 02:52 PM EDT)
+  - Curiosity poke: trace selection, queue state, stream resolution, and browser-session API compatibility separately so a swallowed playback error cannot look like an ignored key.
+  - Result: API-v2 HLS transcoding selection and resolution replace the Firefox-incompatible legacy streams route; the live Firefox check resolved a real liked track and decoded 100 samples from its first segment.
+- [x] [Plan] Add deterministic mouse interaction for single-click selection, double-click playback, tab selection, and progress-bar seeking. (completed 2026-08-19 02:52 PM EDT)
+  - Curiosity poke: inject click timestamps and derive hit regions from layout state; Crossterm does not provide a portable double-click event.
+  - Result: shared render/hit regions cover every track pane, main/library/search tabs, scroll offsets, a 400 ms double-click window, and clamped single-flight seeks.
+- [x] [Plan] Add a subdued italic shortcut/status line between the list and playback area, with playback errors rendered in red. (completed 2026-08-19 02:52 PM EDT)
+  - Curiosity poke: preserve useful content at narrow widths and let Peter visually approve rendered output before encoding snapshot assertions.
+  - Result: Peter approved the 80/120-column and scrolled views; deterministic assertions preserve the italic dark-gray shortcut marquee and bold red error replacement.
+- [x] [Plan] Run the complete test and Nix checks, update documentation and `dirtree`, then ship the interaction work. (completed 2026-08-19 02:55 PM EDT)
+  - Curiosity poke: test mouse coordinates at region boundaries and ensure seeking cannot underflow, overflow, or divide by zero.
+  - Result: 31 deterministic tests pass, the opt-in live Firefox test prepares and decodes real HLS audio, all declared flake systems evaluate, and the hermetic x86_64-linux check builds `result/bin/sctui`.
+- [x] [Plan] Reproduce the visible track-playback 404 and classify the actual SoundCloud restriction in a deterministic failing test. (completed 2026-08-19 04:33 PM EDT)
+  - Curiosity poke: distinguish SoundCloud Go+ subscription policy, regional availability, DRM, deleted media, and an expired signed URL without exposing Peter's track or credential data.
+  - Result: the reported track is `MONETIZE` / `SUB_HIGH_TIER` Go+ content with encrypted HLS; SoundCloud's obsolete unencrypted resolver masks that policy boundary with an empty 404.
+- [x] [Plan] Report precise playback failure reasons in the status line when SoundCloud supplies enough evidence. (completed 2026-08-19 04:33 PM EDT)
+  - Curiosity poke: retain the original HTTP status and endpoint when the service gives no trustworthy policy reason.
+  - Result: parsed access, monetization, and available stream protocols now classify Go+, preview-only, blocked, encrypted-only, and unavailable tracks before the player worker starts.
+- [x] [Plan] Add Page Up/Page Down view navigation. (completed 2026-08-19 04:33 PM EDT)
+  - Curiosity poke: define page size from the visible data rows and clamp short or empty lists.
+  - Result: each key moves the active track selector by the rendered pane's visible data-row count, clamped to the list.
+- [x] [Plan] Add mouse-wheel selection by one row and Shift-wheel selection by five rows. (completed 2026-08-19 04:33 PM EDT)
+  - Curiosity poke: keep wheel input selection-only and preserve the active pane's table offset at boundaries.
+  - Result: wheel movement is selection-only, uses the active track pane, and clamps empty and boundary cases.
+- [x] [Plan] Make existing click, double-click, and seek behavior work throughout Playlists, Albums, and Following. (completed 2026-08-19 04:33 PM EDT)
+  - Curiosity poke: test actual nested-pane layouts and empty/loading states rather than assuming all library tabs share Likes geometry.
+  - Result: left-pane collection clicks now select playlists, albums, and followed people using the same layout geometry that renders them; their right track panes retain single-click and double-click behavior.
+- [x] [Plan] Make Enter submit Search and render a visible insertion point while editing. (completed 2026-08-19 04:33 PM EDT)
+  - Curiosity poke: prevent Enter from falling through to track playback after results appear, and show the cursor at empty, middle, and end positions.
+  - Result: edits wait for Enter, submission transfers focus to results, and the native terminal cursor tracks centered UTF-8 input without crossing the border.
+- [x] [Plan] Provision the signed `pmarreck/sctui-rust` Mechatron webhook. (verified 2026-09-06 02:49 PM EDT)
+  - Curiosity poke: run the all-owner dry run first and keep the HMAC secret out of arguments, logs, repository files, and chat.
+- [x] [Plan] Automatically advance after a playback failure until a playable track starts or the queue is exhausted. (completed 2026-08-19 05:12 PM EDT)
+  - Curiosity poke: handle both pre-classified restrictions and asynchronous resolver/decoder failures without retry loops, skipping manual-queue entries, or repeatedly selecting the same track.
+  - Result: uniquely numbered playback outcomes consume the finite manual-then-collection queue; stale results from superseded requests are ignored, including repeated selection of the same SoundCloud URN.
+- [x] [Plan] Make Ctrl-Q exit from every input context, including while editing Search. (completed 2026-08-19 05:12 PM EDT)
+  - Curiosity poke: preserve plain `q` as text inside Search while handling Ctrl-Q before text-entry dispatch.
+  - Result: Ctrl-Q is dispatched before quit confirmation and Search editing, while plain `q` retains its existing meaning; the status marquee and Help document both quit paths.
+- [x] [Plan] Add the required top-level `./build` and `./test` entry points. (completed 2026-08-19 05:12 PM EDT)
+  - Curiosity poke: keep the scripts as thin wrappers over the canonical Nix outputs and let `./test` return an accumulated failure count without `set -e`.
+- [x] [Plan] Run the complete Cargo and Nix gates and update documentation and `dirtree`. (completed 2026-08-19 05:12 PM EDT)
+  - Curiosity poke: preserve the live-only playback test as an explicit extra check and report any remaining physical TUI uncertainty.
+  - Result: 45 deterministic tests pass, 2 live Firefox checks remain explicitly opt-in, and both `./test` and `./build` pass in Nix.
+- [x] [Plan] Commit the passing playback-recovery and Ctrl-Q unit. (completed 2026-08-19 05:13 PM EDT)
+  - Result: implementation commit `385b455` is locally recorded on `main` with the Nix gates passing.
+- [x] [Plan] Push and verify the exact commits after the signed webhook is provisioned. (completed 2026-09-06 02:49 PM EDT)
+  - Dependency: pushing remains ordered after the signed webhook so Mechatron Prime can observe and verify the exact commits.
+- [x] [Plan] Reproduce and fix mouse wheel, track clicking, and Enter playback across Playlists, Albums, and Following through one shared event-target path. (completed 2026-08-19 06:11 PM EDT)
+  - Curiosity poke: distinguish left-pane collection selection from right-pane track selection, preserve Following's Published/Likes focus, and test empty/loading panes without duplicating Likes-only dispatch.
+  - Result: legacy nested-track calls now use working api-v2 playlist and numeric-user resources; rendered track regions supply one target classifier for pointer selection and Enter playback across every pane.
+- [x] [Plan] Keep a skipped-track playback error visible for a readable bounded interval after the replacement track starts. (completed 2026-08-19 06:11 PM EDT)
+  - Curiosity poke: inject display time, refresh the deadline for consecutive failures, and avoid letting a successful retry immediately replace the error with shortcut help.
+  - Result: each current playback failure stores a six-second notice using injected elapsed time, so successful automatic recovery cannot immediately replace the red error with shortcut help.
+- [x] [Plan] Run deterministic, live Firefox, sandboxed test, and release-build gates for nested library interaction and retained errors. (completed 2026-08-19 06:11 PM EDT)
+  - Result: 50 deterministic tests and all 4 opt-in live Firefox checks pass; `./test` and `./build` pass, and `bin/sctui` resolves to the new Nix store executable.
+- [x] [Plan] Commit the passing nested-library interaction and retained-error unit. (completed 2026-08-19 06:12 PM EDT)
+  - Result: implementation commit `ca5f1dd` is locally recorded on `main` with all deterministic, live Firefox, Nix test, and release-build gates passing.
+- [x] [Plan] Diagnose the Mechatron badge 404, provision the signed webhook with explicit approval, push `main`, and verify the exact commit reaches `PASSING`. (completed 2026-09-06 03:00 PM EDT)
+  - Curiosity poke: distinguish correct badge Markdown from a missing first accepted build; verify queue admission rather than trusting GitHub's webhook HTTP status.
+  - Update 2026-09-06: webhook 668298171 is active; signed push 792d117 was admitted. The badge awaits the first build while the shared worker finishes earlier jobs.
+- [x] [Plan] Determine from upstream Git history which tests existed before the fork work and whether upstream actually ran them. (completed 2026-08-20 11:10 AM EDT)
+  - Curiosity poke: separate test functions from a complete test entry point and compare the fork point rather than today's tree.
+  - Result: upstream CI invoked `cargo test --all-features --all-targets` on macOS and Windows, but the fork point contained zero test files and zero test functions; this fork introduced its first 14 tests in `cba90c7`.
+- [x] [Plan] Reproduce Search returning no results with a deterministic failing test, repair the API or state boundary, and verify against the live Firefox session. (completed 2026-08-20 11:10 AM EDT)
+  - Curiosity poke: test request path, response shape, and stale-result handling independently so a transport error cannot masquerade as an empty valid result.
+  - Result: the live regression reproduced the legacy-origin 403; every filter now uses its api-v2 resource, api-v2 album discriminators are shared with the Library, and all four result types return live data.
+- [x] [Plan] Run the complete deterministic, live Firefox, Nix test, and release-build gates for Search. (completed 2026-08-20 11:10 AM EDT)
+  - Result: 52 deterministic tests, all 5 live Firefox checks, `./test`, and `./build` pass.
+- [x] [Plan] Commit the passing Search, album-classifier, live-playback-check, documentation, and PLAN unit. (completed 2026-08-20 11:11 AM EDT)
+  - Result: implementation commit `893b0fc` is locally recorded on `main`; webhook provisioning, push, and exact Mechatron verification remain pending.
+- [x] [Plan] Apply and verify the Ghostty XDG title setting. (completed 2026-09-06 02:49 PM EDT)
+  - Ghostty parses no-cursor,no-title; the single-line config change is committed and pushed in dotconfig as 202d571. Existing shells need a fresh shell after config reload.
+- [x] [Plan] Verify the pending title implementation with ./test and ./build. (completed 2026-09-06 02:49 PM EDT)
+- [x] [Plan] Verify the exact Mechatron result using the ship and mechatron-ci skills. (completed 2026-09-06 03:00 PM EDT)
+  - Commit c190e645ab7cd6366fbb7ea2e020f814713381f2 succeeded in 5 seconds at 02:59 PM EDT; the public badge reports PASSING. It includes implementation 792d117, which the queue superseded.
+  - Separate dotconfig commit 202d571 is pushed and parser-verified; Mechatron rejected that repository because it has no target manifest. Config-repository CI setup remains outside this shipment.
